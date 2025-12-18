@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الفندق</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #17a2b8;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .language-switcher {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .lang-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .lang-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .search-container {
+            margin: 20px 0;
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .search-container h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .search-select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        .search-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .search-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .search-results {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            border-right: 3px solid var(--secondary-color);
+        }
+
+        .search-result-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .tables-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .table-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: transform 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 550px;
+        }
+
+        .table-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .table-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .table-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .table-count {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .table-body {
+            padding: 0;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .table-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .table-body::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .table-body::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .table-row {
+            display: flex;
+            padding: 14px 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+            min-height: 70px;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .table-row.header-row {
+            font-weight: bold;
+            background-color: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            min-height: 60px;
+        }
+
+        .table-field {
+            padding: 0 8px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* تعديل عرض الحقول لتحسين عرض النصوص جمب بعضها */
+        .guest-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم النزيل */
+        .guest-table .table-field:nth-child(2) { flex: 2; min-width: 180px; } /* الاسم الكامل */
+        .guest-table .table-field:nth-child(3) { flex: 0.7; min-width: 80px; } /* النوع */
+        .guest-table .table-field:nth-child(4) { flex: 1.2; min-width: 130px; } /* رقم الهاتف */
+        .guest-table .table-field:nth-child(5) { flex: 1.5; min-width: 160px; } /* البريد الإلكتروني */
+        .guest-table .table-field:nth-child(6) { flex: 1; min-width: 110px; } /* الجنسية */
+        .guest-table .table-field:nth-child(7) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .booking-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم الحجز */
+        .booking-table .table-field:nth-child(2) { flex: 0.6; min-width: 70px; } /* رقم النزيل */
+        .booking-table .table-field:nth-child(3) { flex: 0.6; min-width: 70px; } /* رقم الغرفة */
+        .booking-table .table-field:nth-child(4) { flex: 0.7; min-width: 80px; } /* عدد الليالي */
+        .booking-table .table-field:nth-child(5) { flex: 1.1; min-width: 120px; } /* تاريخ الدخول */
+        .booking-table .table-field:nth-child(6) { flex: 1.1; min-width: 120px; } /* تاريخ الخروج */
+        .booking-table .table-field:nth-child(7) { flex: 1; min-width: 110px; } /* قيمة الفاتورة */
+        .booking-table .table-field:nth-child(8) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .services-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم الخدمة */
+        .services-table .table-field:nth-child(2) { flex: 1.5; min-width: 160px; } /* اسم الخدمة */
+        .services-table .table-field:nth-child(3) { flex: 1; min-width: 110px; } /* السعر */
+        .services-table .table-field:nth-child(4) { flex: 2; min-width: 200px; } /* أمثلة */
+        .services-table .table-field:nth-child(5) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .room-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم الغرفة */
+        .room-table .table-field:nth-child(2) { flex: 1.1; min-width: 120px; } /* نوع الغرفة */
+        .room-table .table-field:nth-child(3) { flex: 1.1; min-width: 120px; } /* نوع السرير */
+        .room-table .table-field:nth-child(4) { flex: 1.1; min-width: 120px; } /* السعر لكل ليلة */
+        .room-table .table-field:nth-child(5) { flex: 1.2; min-width: 130px; } /* حالة الغرفة */
+        .room-table .table-field:nth-child(6) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .employee-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم الموظف */
+        .employee-table .table-field:nth-child(2) { flex: 1.5; min-width: 160px; } /* الاسم */
+        .employee-table .table-field:nth-child(3) { flex: 1.5; min-width: 160px; } /* الوظيفة */
+        .employee-table .table-field:nth-child(4) { flex: 0.7; min-width: 80px; } /* رقم القسم */
+        .employee-table .table-field:nth-child(5) { flex: 1; min-width: 110px; } /* الراتب */
+        .employee-table .table-field:nth-child(6) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .department-table .table-field:nth-child(1) { flex: 0.6; min-width: 70px; } /* رقم القسم */
+        .department-table .table-field:nth-child(2) { flex: 1.5; min-width: 160px; } /* اسم القسم */
+        .department-table .table-field:nth-child(3) { flex: 1.5; min-width: 160px; } /* موقع القسم */
+        .department-table .table-field:nth-child(4) { flex: 1.2; min-width: 130px; } /* هاتف القسم */
+        .department-table .table-field:nth-child(5) { flex: 0.4; min-width: 60px; } /* حذف */
+
+        .editable-field {
+            cursor: pointer;
+            padding: 8px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            display: inline-block;
+            min-height: 36px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.4;
+        }
+
+        .editable-field:hover {
+            background-color: #f0f8ff;
+        }
+
+        .delete-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 36px;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .forms-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-top: 40px;
+        }
+
+        .forms-container h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--secondary-color);
+        }
+
+        .tab-btn.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .form {
+            display: none;
+        }
+
+        .form.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        .submit-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: #219653;
+        }
+
+        .relationships-container {
+            position: relative;
+            height: 500px;
+            margin: 40px 0;
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .relationship-line {
+            position: absolute;
+            background-color: transparent;
+            z-index: 1;
+        }
+
+        .relationship-line:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            z-index: 10;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .instructions {
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            border-right: 5px solid var(--secondary-color);
+        }
+
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-right: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .data-management {
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            border-right: 5px solid var(--info-color);
+        }
+
+        .data-management h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .data-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .data-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .export-btn {
+            background-color: var(--info-color);
+            color: white;
+        }
+
+        .export-btn:hover {
+            background-color: #138496;
+        }
+
+        .import-btn {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .import-btn:hover {
+            background-color: #e68900;
+        }
+
+        .reset-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .import-input {
+            display: none;
+        }
+
+        .confirm-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .confirm-dialog.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirm-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .confirm-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .confirm-yes {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .confirm-yes:hover {
+            background-color: #c0392b;
+        }
+
+        .confirm-no {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .confirm-no:hover {
+            background-color: #7f8c8d;
+        }
+
+        @media (max-width: 1200px) {
+            .tables-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tables-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-card {
+                height: 500px;
+            }
+            
+            .language-switcher {
+                position: static;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .data-buttons {
+                flex-direction: column;
+            }
+            
+            .data-btn {
+                width: 100%;
+            }
+            
+            /* تحسين عرض النصوص في الجداول على الهواتف المحمولة */
+            .table-row {
+                flex-wrap: nowrap;
+                height: auto;
+                min-height: 100px;
+                overflow-x: auto;
+            }
+            
+            .table-field {
+                min-width: 120px !important;
+                flex: none !important;
+                padding: 5px;
+                font-size: 0.85rem;
+                justify-content: flex-start;
+                text-align: right;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .table-field.action-field {
+                min-width: 60px !important;
+                justify-content: center;
+            }
+            
+            .editable-field {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                padding: 5px 8px;
+                min-height: 30px;
+            }
+            
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-input, .search-select, .search-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="language-switcher">
+                <button class="lang-btn" id="langToggle">English / العربية</button>
+            </div>
+            <h1 id="mainTitle">نظام إدارة الفندق</h1>
+            <p id="subTitle">واجهة تفاعلية لإدارة بيانات النزلاء والحجوزات والغرف والخدمات والموظفين</p>
+        </div>
+
+        <div class="instructions">
+            <h3 id="instructionsTitle">تعليمات الاستخدام:</h3>
+            <ul id="instructionsList">
+                <li>انقر على أي قيمة في الجداول لتعديلها مباشرة</li>
+                <li>استخدم النماذج في الأسفل لإضافة سجلات جديدة</li>
+                <li>الخطوط بين الجداول تمثل العلاقات بينها</li>
+                <li>مرر مؤشر الفأرة على الخطوط لمعرفة تفاصيل العلاقة</li>
+                <li>استخدم زر تبديل اللغة في الأعلى للتبديل بين العربية والإنجليزية</li>
+                <li>جميع البيانات تُحفظ تلقائياً وتظل موجودة حتى بعد الخروج من الموقع</li>
+                <li>استخدم مربع البحث للعثور على بيانات محددة بسرعة</li>
+            </ul>
+        </div>
+
+        <div class="search-container">
+            <h3 id="searchTitle">البحث في السجلات</h3>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="اكتب للبحث...">
+                <select class="search-select" id="searchTable">
+                    <option value="all">جميع الجداول</option>
+                    <option value="guest">النزيل</option>
+                    <option value="booking">الحجز</option>
+                    <option value="services">الخدمات</option>
+                    <option value="room">الغرف</option>
+                    <option value="employee">الموظف</option>
+                    <option value="department">القسم</option>
+                </select>
+                <button class="search-btn" id="searchBtn">بحث</button>
+                <button class="search-btn" id="clearSearchBtn" style="background-color: #95a5a6;">مسح</button>
+            </div>
+            <div class="search-results" id="searchResults" style="display: none;">
+                <h4 id="resultsTitle">نتائج البحث:</h4>
+                <div id="resultsContainer"></div>
+            </div>
+        </div>
+
+        <div class="data-management">
+            <h3 id="dataManagementTitle">إدارة البيانات:</h3>
+            <div class="data-buttons">
+                <button class="data-btn export-btn" id="exportDataBtn">تصدير البيانات / Export Data</button>
+                <button class="data-btn import-btn" id="importDataBtn">استيراد البيانات / Import Data</button>
+                <button class="data-btn reset-btn" id="resetDataBtn">إعادة تعيين البيانات / Reset Data</button>
+            </div>
+            <input type="file" class="import-input" id="importFileInput" accept=".json">
+            <p id="dataStatus">البيانات محفوظة تلقائياً في المتصفح</p>
+        </div>
+
+        <div class="tables-container" id="tablesContainer">
+            <!-- الجداول ستضاف هنا ديناميكياً -->
+        </div>
+
+        <div class="relationships-container" id="relationshipsContainer">
+            <!-- خطوط العلاقات ستضاف هنا ديناميكياً -->
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #3498db;"></div>
+                <span id="legendOneToOne">واحد إلى واحد</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #e74c3c;"></div>
+                <span id="legendOneToMany">واحد إلى متعدد</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #27ae60;"></div>
+                <span id="legendManyToMany">متعدد إلى متعدد</span>
+            </div>
+        </div>
+
+        <div class="forms-container">
+            <h2 id="formsTitle">إضافة سجلات جديدة</h2>
+            <div class="tabs">
+                <button class="tab-btn active" data-form="guestForm" id="guestTab">النزيل / Guest</button>
+                <button class="tab-btn" data-form="bookingForm" id="bookingTab">الحجز / Booking</button>
+                <button class="tab-btn" data-form="servicesForm" id="servicesTab">الخدمات / Services</button>
+                <button class="tab-btn" data-form="roomForm" id="roomTab">الغرف / Room</button>
+                <button class="tab-btn" data-form="employeeForm" id="employeeTab">الموظف / Employee</button>
+                <button class="tab-btn" data-form="departmentForm" id="departmentTab">القسم / Department</button>
+            </div>
+
+            <!-- نموذج النزيل -->
+            <form class="form active" id="guestForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guestFullName">الاسم الكامل / Full Name</label>
+                        <input type="text" id="guestFullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guestGender">النوع / Gender</label>
+                        <select id="guestGender" required>
+                            <option value="">اختر النوع</option>
+                            <option value="ذكر">ذكر / Male</option>
+                            <option value="أنثى">أنثى / Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guestPhone">رقم الهاتف / Phone Number</label>
+                        <input type="tel" id="guestPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guestEmail">البريد الإلكتروني / Email</label>
+                        <input type="email" id="guestEmail" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guestNationality">الجنسية / Nationality</label>
+                        <input type="text" id="guestNationality" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="guestSubmit">إضافة نزيل / Add Guest</button>
+            </form>
+
+            <!-- نموذج الحجز -->
+            <form class="form" id="bookingForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingGuestID">رقم النزيل / Guest ID</label>
+                        <select id="bookingGuestID" required>
+                            <option value="">اختر النزيل</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingRoomID">رقم الغرفة / Room ID</label>
+                        <select id="bookingRoomID" required>
+                            <option value="">اختر الغرفة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingNights">عدد الليالي / Number of Nights</label>
+                        <input type="number" id="bookingNights" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingCheckin">تاريخ الدخول / Check-in Date</label>
+                        <input type="date" id="bookingCheckin" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingCheckout">تاريخ الخروج / Check-out Date</label>
+                        <input type="date" id="bookingCheckout" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingEmployeeID">رقم الموظف / Employee ID</label>
+                        <select id="bookingEmployeeID" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingServices">الخدمات / Services (اختر متعدد)</label>
+                        <select id="bookingServices" multiple style="height: 120px;">
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingAmount">قيمة الفاتورة / Invoice Amount</label>
+                        <input type="number" id="bookingAmount" step="0.01" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="bookingSubmit">إضافة حجز / Add Booking</button>
+            </form>
+
+            <!-- نموذج الخدمات -->
+            <form class="form" id="servicesForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceName">اسم الخدمة / Service Name</label>
+                        <input type="text" id="serviceName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="servicePrice">السعر / Price</label>
+                        <input type="number" id="servicePrice" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceExamples">أمثلة / Examples</label>
+                        <input type="text" id="serviceExamples" placeholder="مطاعم / Restaurant, سبا / Spa, نقل / Transportation" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="serviceSubmit">إضافة خدمة / Add Service</button>
+            </form>
+
+            <!-- نموذج الغرف -->
+            <form class="form" id="roomForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomType">نوع الغرفة / Room Type</label>
+                        <select id="roomType" required>
+                            <option value="">اختر نوع الغرفة</option>
+                            <option value="جناح">جناح / Suite</option>
+                            <option value="فرد">فرد / Single</option>
+                            <option value="مزدوج">مزدوج / Double</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bedType">نوع السرير / Bed Type</label>
+                        <input type="text" id="bedType" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomPrice">السعر لكل ليلة / Price per Night</label>
+                        <input type="number" id="roomPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomStatus">حالة الغرفة / Room Status</label>
+                        <select id="roomStatus" required>
+                            <option value="متاحة">متاحة / Available</option>
+                            <option value="محجوزة">محجوزة / Booked</option>
+                            <option value="تحت الصيانة">تحت الصيانة / Under Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="roomSubmit">إضافة غرفة / Add Room</button>
+            </form>
+
+            <!-- نموذج الموظف -->
+            <form class="form" id="employeeForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeName">الاسم / Name</label>
+                        <input type="text" id="employeeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeJob">الوظيفة / Job Title</label>
+                        <input type="text" id="employeeJob" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeDepartment">رقم القسم / Department ID</label>
+                        <select id="employeeDepartment" required>
+                            <option value="">اختر القسم</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeSalary">الراتب / Salary</label>
+                        <input type="number" id="employeeSalary" step="0.01" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="employeeSubmit">إضافة موظف / Add Employee</button>
+            </form>
+
+            <!-- نموذج القسم -->
+            <form class="form" id="departmentForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departmentName">اسم القسم / Department Name</label>
+                        <input type="text" id="departmentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="departmentLocation">موقع القسم / Location</label>
+                        <input type="text" id="departmentLocation" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departmentPhone">هاتف القسم / Phone Number</label>
+                        <input type="tel" id="departmentPhone" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="departmentSubmit">إضافة قسم / Add Department</button>
+            </form>
+        </div>
+
+        <div class="notification" id="notification"></div>
+        
+        <!-- حذف تأكيد -->
+        <div class="confirm-dialog" id="confirmDialog">
+            <div class="confirm-content">
+                <h3 id="confirmTitle">تأكيد الحذف</h3>
+                <p id="confirmMessage">هل أنت متأكد من أنك تريد حذف هذا السجل؟</p>
+                <div class="confirm-buttons">
+                    <button class="confirm-btn confirm-yes" id="confirmYes">نعم</button>
+                    <button class="confirm-btn confirm-no" id="confirmNo">لا</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // حالة اللغة (true = عربية, false = إنجليزية)
+        let isArabic = true;
+        
+        // متغيرات لحذف السجلات
+        let deleteCallback = null;
+        let deleteType = null;
+        let deleteId = null;
+        
+        // متغيرات البحث
+        let currentSearchResults = [];
+        
+        // بيانات التطبيق
+        const appData = {
+            guests: [],
+            bookings: [],
+            services: [],
+            rooms: [],
+            employees: [],
+            departments: [],
+            nextIds: {
+                guest: 1,
+                booking: 1,
+                service: 1,
+                room: 1,
+                employee: 1,
+                department: 1
+            }
+        };
+
+        // نصوص التطبيق باللغتين
+        const translations = {
+            ar: {
+                mainTitle: "نظام إدارة الفندق",
+                subTitle: "واجهة تفاعلية لإدارة بيانات النزلاء والحجوزات والغرف والخدمات والموظفين",
+                instructionsTitle: "تعليمات الاستخدام:",
+                instructionsList: [
+                    "انقر على أي قيمة في الجداول لتعديلها مباشرة",
+                    "استخدم النماذج في الأسفل لإضافة سجلات جديدة",
+                    "الخطوط بين الجداول تمثل العلاقات بينها",
+                    "مرر مؤشر الفأرة على الخطوط لمعرفة تفاصيل العلاقة",
+                    "استخدم زر تبديل اللغة في الأعلى للتبديل بين العربية والإنجليزية",
+                    "جميع البيانات تُحفظ تلقائياً وتظل موجودة حتى بعد الخروج من الموقع",
+                    "استخدم مربع البحث للعثور على بيانات محددة بسرعة"
+                ],
+                searchTitle: "البحث في السجلات",
+                searchPlaceholder: "اكتب للبحث...",
+                formsTitle: "إضافة سجلات جديدة",
+                legendOneToOne: "واحد إلى واحد",
+                legendOneToMany: "واحد إلى متعدد",
+                legendManyToMany: "متعدد إلى متعدد",
+                guestTab: "النزيل / Guest",
+                bookingTab: "الحجز / Booking",
+                servicesTab: "الخدمات / Services",
+                roomTab: "الغرف / Room",
+                employeeTab: "الموظف / Employee",
+                departmentTab: "القسم / Department",
+                dataManagementTitle: "إدارة البيانات:",
+                dataStatus: "البيانات محفوظة تلقائياً في المتصفح",
+                tables: {
+                    guest: "النزيل / Guest",
+                    booking: "الحجز / Booking",
+                    services: "الخدمات / Services",
+                    room: "الغرف / Room",
+                    employee: "الموظف / Employee",
+                    department: "القسم / Department"
+                },
+                fields: {
+                    guest: ["رقم النزيل", "الاسم الكامل", "النوع", "رقم الهاتف", "البريد الإلكتروني", "الجنسية", "حذف"],
+                    booking: ["رقم الحجز", "رقم النزيل", "رقم الغرفة", "عدد الليالي", "تاريخ الدخول", "تاريخ الخروج", "قيمة الفاتورة", "حذف"],
+                    services: ["رقم الخدمة", "اسم الخدمة", "السعر", "أمثلة", "حذف"],
+                    room: ["رقم الغرفة", "نوع الغرفة", "نوع السرير", "السعر لكل ليلة", "حالة الغرفة", "حذف"],
+                    employee: ["رقم الموظف", "الاسم", "الوظيفة", "رقم القسم", "الراتب", "حذف"],
+                    department: ["رقم القسم", "اسم القسم", "موقع القسم", "هاتف القسم", "حذف"]
+                },
+                notifications: {
+                    added: "تمت الإضافة بنجاح",
+                    updated: "تم التحديث بنجاح",
+                    deleted: "تم الحذف بنجاح",
+                    saved: "تم حفظ البيانات تلقائياً",
+                    required: "يرجى ملء جميع الحقول المطلوبة",
+                    select: "يرجى الاختيار من القائمة",
+                    exported: "تم تصدير البيانات بنجاح",
+                    imported: "تم استيراد البيانات بنجاح",
+                    reset: "تم إعادة تعيين البيانات",
+                    resetConfirm: "هل أنت متأكد من إعادة تعيين جميع البيانات؟ سيتم فقدان جميع السجلات الحالية.",
+                    deleteConfirm: "هل أنت متأكد من أنك تريد حذف هذا السجل؟",
+                    searchResults: "نتائج البحث",
+                    noResults: "لا توجد نتائج",
+                    invalidEmail: "يرجى إدخال بريد إلكتروني صحيح",
+                    searchEmpty: "يرجى إدخال نص للبحث"
+                },
+                searchTableOptions: {
+                    all: "جميع الجداول",
+                    guest: "النزيل",
+                    booking: "الحجز",
+                    services: "الخدمات",
+                    room: "الغرف",
+                    employee: "الموظف",
+                    department: "القسم"
+                }
+            },
+            en: {
+                mainTitle: "Hotel Management System",
+                subTitle: "Interactive interface for managing guests, bookings, rooms, services, and employees data",
+                instructionsTitle: "Instructions:",
+                instructionsList: [
+                    "Click on any value in the tables to edit it directly",
+                    "Use the forms below to add new records",
+                    "Lines between tables represent relationships",
+                    "Hover over lines to see relationship details",
+                    "Use the language switch button at the top to toggle between Arabic and English",
+                    "All data is automatically saved and remains even after leaving the site",
+                    "Use the search box to find specific data quickly"
+                ],
+                searchTitle: "Search Records",
+                searchPlaceholder: "Type to search...",
+                formsTitle: "Add New Records",
+                legendOneToOne: "One to One",
+                legendOneToMany: "One to Many",
+                legendManyToMany: "Many to Many",
+                guestTab: "Guest / النزيل",
+                bookingTab: "Booking / الحجز",
+                servicesTab: "Services / الخدمات",
+                roomTab: "Room / الغرف",
+                employeeTab: "Employee / الموظف",
+                departmentTab: "Department / القسم",
+                dataManagementTitle: "Data Management:",
+                dataStatus: "Data is automatically saved in browser",
+                tables: {
+                    guest: "Guest / النزيل",
+                    booking: "Booking / الحجز",
+                    services: "Services / الخدمات",
+                    room: "Room / الغرف",
+                    employee: "Employee / الموظف",
+                    department: "Department / القسم"
+                },
+                fields: {
+                    guest: ["Guest ID", "Full Name", "Gender", "Phone Number", "Email", "Nationality", "Delete"],
+                    booking: ["Booking ID", "Guest ID", "Room ID", "Number of Nights", "Check-in Date", "Check-out Date", "Invoice Amount", "Delete"],
+                    services: ["Service ID", "Service Name", "Price", "Examples", "Delete"],
+                    room: ["Room ID", "Room Type", "Bed Type", "Price per Night", "Room Status", "Delete"],
+                    employee: ["Employee ID", "Name", "Job Title", "Department ID", "Salary", "Delete"],
+                    department: ["Department ID", "Department Name", "Location", "Phone Number", "Delete"]
+                },
+                notifications: {
+                    added: "Added successfully",
+                    updated: "Updated successfully",
+                    deleted: "Deleted successfully",
+                    saved: "Data automatically saved",
+                    required: "Please fill all required fields",
+                    select: "Please select from the list",
+                    exported: "Data exported successfully",
+                    imported: "Data imported successfully",
+                    reset: "Data reset successfully",
+                    resetConfirm: "Are you sure you want to reset all data? All current records will be lost.",
+                    deleteConfirm: "Are you sure you want to delete this record?",
+                    searchResults: "Search Results",
+                    noResults: "No results found",
+                    invalidEmail: "Please enter a valid email address",
+                    searchEmpty: "Please enter search text"
+                },
+                searchTableOptions: {
+                    all: "All Tables",
+                    guest: "Guest",
+                    booking: "Booking",
+                    services: "Services",
+                    room: "Room",
+                    employee: "Employee",
+                    department: "Department"
+                }
+            }
+        };
+
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDataFromStorage();
+            initializeApp();
+            setupEventListeners();
+            drawRelationships();
+        });
+
+        // تحميل البيانات من localStorage
+        function loadDataFromStorage() {
+            const savedData = localStorage.getItem('hotelManagementData');
+            if (savedData) {
+                try {
+                    const parsedData = JSON.parse(savedData);
+                    Object.assign(appData, parsedData);
+                    console.log("Data loaded from localStorage");
+                } catch (error) {
+                    console.error("Error loading data from localStorage:", error);
+                }
+            }
+        }
+
+        // حفظ البيانات إلى localStorage
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem('hotelManagementData', JSON.stringify(appData));
+                console.log("Data saved to localStorage");
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.saved, false);
+            } catch (error) {
+                console.error("Error saving data to localStorage:", error);
+            }
+        }
+
+        // تهيئة التطبيق
+        function initializeApp() {
+            updateLanguageUI();
+            createTables();
+            populateSelectOptions();
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // زر تبديل اللغة
+            document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+            
+            // تبويبات النماذج
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const formId = this.getAttribute('data-form');
+                    switchForm(formId);
+                });
+            });
+            
+            // نماذج الإضافة
+            document.getElementById('guestForm').addEventListener('submit', addGuest);
+            document.getElementById('bookingForm').addEventListener('submit', addBooking);
+            document.getElementById('servicesForm').addEventListener('submit', addService);
+            document.getElementById('roomForm').addEventListener('submit', addRoom);
+            document.getElementById('employeeForm').addEventListener('submit', addEmployee);
+            document.getElementById('departmentForm').addEventListener('submit', addDepartment);
+            
+            // أزرار إدارة البيانات
+            document.getElementById('exportDataBtn').addEventListener('click', exportData);
+            document.getElementById('importDataBtn').addEventListener('click', () => {
+                document.getElementById('importFileInput').click();
+            });
+            document.getElementById('importFileInput').addEventListener('change', importData);
+            document.getElementById('resetDataBtn').addEventListener('click', resetData);
+            
+            // البحث
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+            document.getElementById('clearSearchBtn').addEventListener('click', clearSearch);
+            document.getElementById('searchInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // حذف تأكيد
+            document.getElementById('confirmYes').addEventListener('click', confirmDelete);
+            document.getElementById('confirmNo').addEventListener('click', cancelDelete);
+        }
+
+        // تبديل اللغة
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            updateLanguageUI();
+        }
+
+        // تحديث واجهة المستخدم بناءً على اللغة المحددة
+        function updateLanguageUI() {
+            const lang = isArabic ? 'ar' : 'en';
+            const texts = translations[lang];
+            
+            // تحديث النصوص الرئيسية
+            document.getElementById('mainTitle').textContent = texts.mainTitle;
+            document.getElementById('subTitle').textContent = texts.subTitle;
+            document.getElementById('instructionsTitle').textContent = texts.instructionsTitle;
+            document.getElementById('formsTitle').textContent = texts.formsTitle;
+            document.getElementById('dataManagementTitle').textContent = texts.dataManagementTitle;
+            document.getElementById('dataStatus').textContent = texts.dataStatus;
+            document.getElementById('searchTitle').textContent = texts.searchTitle;
+            document.getElementById('searchInput').placeholder = texts.searchPlaceholder;
+            
+            // تحديث قائمة التعليمات
+            const instructionsList = document.getElementById('instructionsList');
+            instructionsList.innerHTML = '';
+            texts.instructionsList.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                instructionsList.appendChild(li);
+            });
+            
+            // تحديث التبويبات
+            document.getElementById('guestTab').textContent = texts.guestTab;
+            document.getElementById('bookingTab').textContent = texts.bookingTab;
+            document.getElementById('servicesTab').textContent = texts.servicesTab;
+            document.getElementById('roomTab').textContent = texts.roomTab;
+            document.getElementById('employeeTab').textContent = texts.employeeTab;
+            document.getElementById('departmentTab').textContent = texts.departmentTab;
+            
+            // تحديث وسيلة الإيضاح
+            document.getElementById('legendOneToOne').textContent = texts.legendOneToOne;
+            document.getElementById('legendOneToMany').textContent = texts.legendOneToMany;
+            document.getElementById('legendManyToMany').textContent = texts.legendManyToMany;
+            
+            // تحديث خيارات البحث
+            const searchTable = document.getElementById('searchTable');
+            searchTable.innerHTML = '';
+            for (const [key, value] of Object.entries(texts.searchTableOptions)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = value;
+                searchTable.appendChild(option);
+            }
+            
+            // تحديث حذف تأكيد
+            document.getElementById('confirmTitle').textContent = isArabic ? "تأكيد الحذف" : "Confirm Delete";
+            document.getElementById('confirmMessage').textContent = texts.notifications.deleteConfirm;
+            document.getElementById('confirmYes').textContent = isArabic ? "نعم" : "Yes";
+            document.getElementById('confirmNo').textContent = isArabic ? "لا" : "No";
+            
+            // تحديث أزرار البحث
+            document.getElementById('searchBtn').textContent = isArabic ? "بحث" : "Search";
+            document.getElementById('clearSearchBtn').textContent = isArabic ? "مسح" : "Clear";
+            
+            // إعادة إنشاء الجداول مع النصوص المحدثة
+            createTables();
+            
+            // إعادة تعبئة خيارات التحديد
+            populateSelectOptions();
+            
+            // تحديث نتائج البحث إذا كانت موجودة
+            if (currentSearchResults.length > 0) {
+                displaySearchResults(currentSearchResults);
+            }
+        }
+
+        // إنشاء الجداول
+        function createTables() {
+            const container = document.getElementById('tablesContainer');
+            container.innerHTML = '';
+            
+            // إنشاء جدول النزلاء
+            createTable('guest', appData.guests);
+            
+            // إنشاء جدول الحجوزات
+            createTable('booking', appData.bookings);
+            
+            // إنشاء جدول الخدمات
+            createTable('services', appData.services);
+            
+            // إنشاء جدول الغرف
+            createTable('room', appData.rooms);
+            
+            // إنشاء جدول الموظفين
+            createTable('employee', appData.employees);
+            
+            // إنشاء جدول الأقسام
+            createTable('department', appData.departments);
+            
+            // إعادة رسم العلاقات
+            setTimeout(() => {
+                drawRelationships();
+            }, 100);
+        }
+
+        // إنشاء جدول معين
+        function createTable(type, data) {
+            const container = document.getElementById('tablesContainer');
+            const lang = isArabic ? 'ar' : 'en';
+            const tableName = translations[lang].tables[type];
+            const fields = translations[lang].fields[type];
+            
+            const tableCard = document.createElement('div');
+            tableCard.className = `table-card ${type}-table`;
+            tableCard.id = `${type}Table`;
+            
+            tableCard.innerHTML = `
+                <div class="table-header">
+                    <h3>${tableName}</h3>
+                    <span class="table-count">${data.length} ${isArabic ? 'سجلات' : 'records'}</span>
+                </div>
+                <div class="table-body">
+                    <div class="table-row header-row">
+                        ${fields.map(field => `<div class="table-field">${field}</div>`).join('')}
+                    </div>
+                    ${data.map(item => createTableRow(type, item)).join('')}
+                </div>
+            `;
+            
+            container.appendChild(tableCard);
+            
+            // إضافة مستمعي الأحداث للحقول القابلة للتحرير
+            setTimeout(() => {
+                tableCard.querySelectorAll('.editable-field').forEach(field => {
+                    field.addEventListener('click', function() {
+                        makeFieldEditable(this, type);
+                    });
+                });
+                
+                // إضافة أحداث الحذف لأزرار الحذف
+                tableCard.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const type = this.getAttribute('data-type');
+                        confirmDeleteRecord(id, type);
+                    });
+                });
+            }, 100);
+        }
+
+        // إنشاء صف في الجدول
+        function createTableRow(type, item) {
+            let rowContent = '';
+            
+            switch(type) {
+                case 'guest':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Guest_ID">${item.Guest_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Full_Name">${item.Full_Name}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Gender">${item.Gender}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Phone_Number">${item.Phone_Number}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Email">${item.Email}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Guest_ID}" data-field="Nationality">${item.Nationality}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Guest_ID}" data-type="guest">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'booking':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Booking_ID">${item.Booking_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Guest_ID">${item.Guest_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Room_ID">${item.Room_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Number_of_Nights">${item.Number_of_Nights}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Checkin_Date">${item.Checkin_Date}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Checkout_Date">${item.Checkout_Date}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Booking_ID}" data-field="Invoice_Amount">${item.Invoice_Amount}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Booking_ID}" data-type="booking">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'services':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Service_ID}" data-field="Service_ID">${item.Service_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Service_ID}" data-field="Service_Name">${item.Service_Name}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Service_ID}" data-field="Price">${item.Price}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Service_ID}" data-field="Examples">${item.Examples}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Service_ID}" data-type="services">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'room':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Room_ID}" data-field="Room_ID">${item.Room_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Room_ID}" data-field="Room_Type">${item.Room_Type}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Room_ID}" data-field="Bed_Type">${item.Bed_Type}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Room_ID}" data-field="Price_per_Night">${item.Price_per_Night}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Room_ID}" data-field="Room_Status">${item.Room_Status}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Room_ID}" data-type="room">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'employee':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Employee_ID}" data-field="Employee_ID">${item.Employee_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Employee_ID}" data-field="Name">${item.Name}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Employee_ID}" data-field="Job_Title">${item.Job_Title}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Employee_ID}" data-field="Department_ID">${item.Department_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Employee_ID}" data-field="Salary">${item.Salary}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Employee_ID}" data-type="employee">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'department':
+                    rowContent = `
+                        <div class="table-field"><span class="editable-field" data-id="${item.Department_ID}" data-field="Department_ID">${item.Department_ID}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Department_ID}" data-field="Department_Name">${item.Department_Name}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Department_ID}" data-field="Location">${item.Location}</span></div>
+                        <div class="table-field"><span class="editable-field" data-id="${item.Department_ID}" data-field="Phone_Number">${item.Phone_Number}</span></div>
+                        <div class="table-field action-field">
+                            <button class="delete-btn" data-id="${item.Department_ID}" data-type="department">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            const row = document.createElement('div');
+            row.className = 'table-row';
+            row.innerHTML = rowContent;
+            
+            return row.outerHTML;
+        }
+
+        // جعل الحقل قابلاً للتحرير
+        function makeFieldEditable(element, type) {
+            const id = element.getAttribute('data-id');
+            const field = element.getAttribute('data-field');
+            const currentValue = element.textContent;
+            
+            // تخطي حقول المعرفات
+            if (field.includes('_ID')) {
+                showNotification(isArabic ? "لا يمكن تعديل حقل المعرف" : "ID field cannot be edited", true);
+                return;
+            }
+            
+            // إنشاء حقل إدخال
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentValue;
+            input.className = 'edit-input';
+            input.style.width = '100%';
+            input.style.padding = '6px 10px';
+            input.style.border = '1px solid #ddd';
+            input.style.borderRadius = '4px';
+            input.style.fontSize = '1rem';
+            
+            // استبدال النص بحقل الإدخال
+            element.parentNode.replaceChild(input, element);
+            input.focus();
+            
+            // حفظ التغييرات عند فقدان التركيز أو الضغط على Enter
+            input.addEventListener('blur', saveEdit);
+            input.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') saveEdit.call(this);
+            });
+            
+            function saveEdit() {
+                const newValue = this.value;
+                
+                // تحديث البيانات
+                updateData(type, id, field, newValue);
+                
+                // استبدال حقل الإدخال بالنص الجديد
+                const newSpan = document.createElement('span');
+                newSpan.className = 'editable-field';
+                newSpan.setAttribute('data-id', id);
+                newSpan.setAttribute('data-field', field);
+                newSpan.textContent = newValue;
+                newSpan.style.whiteSpace = 'nowrap';
+                newSpan.style.overflow = 'hidden';
+                newSpan.style.textOverflow = 'ellipsis';
+                newSpan.addEventListener('click', function() {
+                    makeFieldEditable(this, type);
+                });
+                
+                this.parentNode.replaceChild(newSpan, this);
+                
+                // حفظ البيانات في localStorage
+                saveDataToStorage();
+                
+                // إظهار إشعار
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.updated);
+            }
+        }
+
+        // تحديث البيانات في الذاكرة
+        function updateData(type, id, field, value) {
+            const dataArray = appData[type + 's'];
+            const item = dataArray.find(item => item[`${type.charAt(0).toUpperCase() + type.slice(1)}_ID`] == id);
+            
+            if (item) {
+                item[field] = value;
+            }
+        }
+
+        // تعبئة خيارات التحديد في النماذج
+        function populateSelectOptions() {
+            // تعبئة خيارات النزلاء في نموذج الحجز
+            const guestSelect = document.getElementById('bookingGuestID');
+            guestSelect.innerHTML = '<option value="">' + (isArabic ? 'اختر النزيل' : 'Select Guest') + '</option>';
+            appData.guests.forEach(guest => {
+                const option = document.createElement('option');
+                option.value = guest.Guest_ID;
+                option.textContent = `${guest.Guest_ID}: ${guest.Full_Name}`;
+                guestSelect.appendChild(option);
+            });
+            
+            // تعبئة خيارات الغرف في نموذج الحجز
+            const roomSelect = document.getElementById('bookingRoomID');
+            roomSelect.innerHTML = '<option value="">' + (isArabic ? 'اختر الغرفة' : 'Select Room') + '</option>';
+            appData.rooms.forEach(room => {
+                const option = document.createElement('option');
+                option.value = room.Room_ID;
+                option.textContent = `${room.Room_ID}: ${room.Room_Type} (${room.Room_Status})`;
+                roomSelect.appendChild(option);
+            });
+            
+            // تعبئة خيارات الموظفين في نموذج الحجز
+            const employeeSelect = document.getElementById('bookingEmployeeID');
+            employeeSelect.innerHTML = '<option value="">' + (isArabic ? 'اختر الموظف' : 'Select Employee') + '</option>';
+            appData.employees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.Employee_ID;
+                option.textContent = `${employee.Employee_ID}: ${employee.Name}`;
+                employeeSelect.appendChild(option);
+            });
+            
+            // تعبئة خيارات الخدمات في نموذج الحجز
+            const servicesSelect = document.getElementById('bookingServices');
+            servicesSelect.innerHTML = '';
+            appData.services.forEach(service => {
+                const option = document.createElement('option');
+                option.value = service.Service_ID;
+                option.textContent = `${service.Service_ID}: ${service.Service_Name} (${service.Price})`;
+                servicesSelect.appendChild(option);
+            });
+            
+            // تعبئة خيارات الأقسام في نموذج الموظف
+            const departmentSelect = document.getElementById('employeeDepartment');
+            departmentSelect.innerHTML = '<option value="">' + (isArabic ? 'اختر القسم' : 'Select Department') + '</option>';
+            appData.departments.forEach(department => {
+                const option = document.createElement('option');
+                option.value = department.Department_ID;
+                option.textContent = `${department.Department_ID}: ${department.Department_Name}`;
+                departmentSelect.appendChild(option);
+            });
+        }
+
+        // تبديل النموذج النشط
+        function switchForm(formId) {
+            // إزالة النشط من جميع النماذج والتبويبات
+            document.querySelectorAll('.form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // إضافة النشط للنموذج والتبويب المحددين
+            document.getElementById(formId).classList.add('active');
+            document.querySelector(`[data-form="${formId}"]`).classList.add('active');
+        }
+
+        // إضافة نزيل جديد
+        function addGuest(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('guestFullName').value;
+            const gender = document.getElementById('guestGender').value;
+            const phone = document.getElementById('guestPhone').value;
+            const email = document.getElementById('guestEmail').value;
+            const nationality = document.getElementById('guestNationality').value;
+            
+            if (!fullName || !gender || !phone || !email || !nationality) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            // تحقق من صحة البريد الإلكتروني
+            if (!isValidEmail(email)) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.invalidEmail, true);
+                return;
+            }
+            
+            const newGuest = {
+                Guest_ID: appData.nextIds.guest++,
+                Full_Name: fullName,
+                Gender: gender,
+                Phone_Number: phone,
+                Email: email,
+                Nationality: nationality
+            };
+            
+            appData.guests.push(newGuest);
+            createTables();
+            populateSelectOptions();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // إضافة حجز جديد
+        function addBooking(e) {
+            e.preventDefault();
+            
+            const guestID = document.getElementById('bookingGuestID').value;
+            const roomID = document.getElementById('bookingRoomID').value;
+            const nights = document.getElementById('bookingNights').value;
+            const checkin = document.getElementById('bookingCheckin').value;
+            const checkout = document.getElementById('bookingCheckout').value;
+            const employeeID = document.getElementById('bookingEmployeeID').value;
+            const amount = document.getElementById('bookingAmount').value;
+            
+            if (!guestID || !roomID || !nights || !checkin || !checkout || !employeeID || !amount) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            // تحديث حالة الغرفة إلى محجوزة
+            const room = appData.rooms.find(r => r.Room_ID == roomID);
+            if (room) {
+                room.Room_Status = isArabic ? 'محجوزة' : 'Booked';
+            }
+            
+            const newBooking = {
+                Booking_ID: appData.nextIds.booking++,
+                Guest_ID: parseInt(guestID),
+                Room_ID: parseInt(roomID),
+                Number_of_Nights: parseInt(nights),
+                Checkin_Date: checkin,
+                Checkout_Date: checkout,
+                Invoice_Amount: parseFloat(amount).toFixed(2),
+                Services: Array.from(document.getElementById('bookingServices').selectedOptions).map(opt => parseInt(opt.value))
+            };
+            
+            appData.bookings.push(newBooking);
+            createTables();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // إضافة خدمة جديدة
+        function addService(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('serviceName').value;
+            const price = document.getElementById('servicePrice').value;
+            const examples = document.getElementById('serviceExamples').value;
+            
+            if (!name || !price || !examples) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            const newService = {
+                Service_ID: appData.nextIds.service++,
+                Service_Name: name,
+                Price: parseFloat(price).toFixed(2),
+                Examples: examples
+            };
+            
+            appData.services.push(newService);
+            createTables();
+            populateSelectOptions();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // إضافة غرفة جديدة
+        function addRoom(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('roomType').value;
+            const bedType = document.getElementById('bedType').value;
+            const price = document.getElementById('roomPrice').value;
+            const status = document.getElementById('roomStatus').value;
+            
+            if (!type || !bedType || !price || !status) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            const newRoom = {
+                Room_ID: appData.nextIds.room++,
+                Room_Type: type,
+                Bed_Type: bedType,
+                Price_per_Night: parseFloat(price).toFixed(2),
+                Room_Status: status
+            };
+            
+            appData.rooms.push(newRoom);
+            createTables();
+            populateSelectOptions();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // إضافة موظف جديد
+        function addEmployee(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('employeeName').value;
+            const job = document.getElementById('employeeJob').value;
+            const department = document.getElementById('employeeDepartment').value;
+            const salary = document.getElementById('employeeSalary').value;
+            
+            if (!name || !job || !department || !salary) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            const newEmployee = {
+                Employee_ID: appData.nextIds.employee++,
+                Name: name,
+                Job_Title: job,
+                Department_ID: parseInt(department),
+                Salary: parseFloat(salary).toFixed(2)
+            };
+            
+            appData.employees.push(newEmployee);
+            createTables();
+            populateSelectOptions();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // إضافة قسم جديد
+        function addDepartment(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('departmentName').value;
+            const location = document.getElementById('departmentLocation').value;
+            const phone = document.getElementById('departmentPhone').value;
+            
+            if (!name || !location || !phone) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.required);
+                return;
+            }
+            
+            const newDepartment = {
+                Department_ID: appData.nextIds.department++,
+                Department_Name: name,
+                Location: location,
+                Phone_Number: phone
+            };
+            
+            appData.departments.push(newDepartment);
+            createTables();
+            populateSelectOptions();
+            
+            // حفظ البيانات في localStorage
+            saveDataToStorage();
+            
+            // إعادة تعيين النموذج
+            e.target.reset();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.added);
+        }
+
+        // تأكيد حذف سجل
+        function confirmDeleteRecord(id, type) {
+            deleteId = id;
+            deleteType = type;
+            
+            // تحديث نص رسالة التأكيد
+            const confirmMessage = document.getElementById('confirmMessage');
+            confirmMessage.textContent = translations[isArabic ? 'ar' : 'en'].notifications.deleteConfirm;
+            
+            document.getElementById('confirmDialog').classList.add('show');
+        }
+
+        // تأكيد الحذف
+        function confirmDelete() {
+            if (deleteId && deleteType) {
+                deleteRecord(deleteId, deleteType);
+            }
+            
+            document.getElementById('confirmDialog').classList.remove('show');
+            deleteId = null;
+            deleteType = null;
+        }
+
+        // إلغاء الحذف
+        function cancelDelete() {
+            document.getElementById('confirmDialog').classList.remove('show');
+            deleteId = null;
+            deleteType = null;
+        }
+
+        // حذف سجل
+        function deleteRecord(id, type) {
+            const dataArray = appData[type + 's'];
+            const index = dataArray.findIndex(item => item[`${type.charAt(0).toUpperCase() + type.slice(1)}_ID`] == id);
+            
+            if (index !== -1) {
+                // حذف السجل من المصفوفة
+                dataArray.splice(index, 1);
+                
+                // إعادة إنشاء الجداول
+                createTables();
+                
+                // إعادة تعبئة خيارات التحديد
+                populateSelectOptions();
+                
+                // حفظ البيانات في localStorage
+                saveDataToStorage();
+                
+                // إظهار إشعار
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.deleted);
+            }
+        }
+
+        // رسم العلاقات بين الجداول
+        function drawRelationships() {
+            const container = document.getElementById('relationshipsContainer');
+            container.innerHTML = '';
+            
+            // إذا لم تكن هناك جداول بعد، لا ترسم العلاقات
+            if (!document.getElementById('guestTable')) return;
+            
+            // الحصول على مواقع الجداول
+            const tablePositions = {};
+            document.querySelectorAll('.table-card').forEach(table => {
+                const rect = table.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                
+                tablePositions[table.id] = {
+                    left: rect.left - containerRect.left + rect.width / 2,
+                    top: rect.top - containerRect.top + 50, // تقريبًا منتصف الجدول
+                    width: rect.width,
+                    height: rect.height
+                };
+            });
+            
+            // رسم العلاقات
+            const relationships = [
+                { from: 'guestTable', to: 'bookingTable', type: 'one-to-many', text: isArabic ? 'النزيل → الحجز (1:متعدد)' : 'Guest → Booking (1:Many)' },
+                { from: 'bookingTable', to: 'servicesTable', type: 'many-to-many', text: isArabic ? 'الحجز ←→ الخدمات (متعدد:متعدد)' : 'Booking ←→ Services (Many:Many)' },
+                { from: 'bookingTable', to: 'roomTable', type: 'one-to-many', text: isArabic ? 'الحجز → الغرفة (1:متعدد)' : 'Booking → Room (1:Many)' },
+                { from: 'bookingTable', to: 'employeeTable', type: 'one-to-many', text: isArabic ? 'الحجز → الموظف (1:متعدد)' : 'Booking → Employee (1:Many)' },
+                { from: 'employeeTable', to: 'departmentTable', type: 'many-to-one', text: isArabic ? 'الموظف → القسم (متعدد:1)' : 'Employee → Department (Many:1)' }
+            ];
+            
+            relationships.forEach(rel => {
+                if (tablePositions[rel.from] && tablePositions[rel.to]) {
+                    drawLine(
+                        tablePositions[rel.from].left + tablePositions[rel.from].width / 2,
+                        tablePositions[rel.from].top,
+                        tablePositions[rel.to].left - tablePositions[rel.to].width / 2,
+                        tablePositions[rel.to].top,
+                        rel.type,
+                        rel.text
+                    );
+                }
+            });
+        }
+
+        // رسم خط بين نقطتين
+        function drawLine(x1, y1, x2, y2, type, tooltip) {
+            const container = document.getElementById('relationshipsContainer');
+            
+            // إنشاء عنصر الخط
+            const line = document.createElement('div');
+            line.className = 'relationship-line';
+            line.setAttribute('data-tooltip', tooltip);
+            
+            // حساب طول وزاوية الخط
+            const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+            
+            // تعيين خصائص الخط
+            line.style.width = `${length}px`;
+            line.style.height = '2px';
+            line.style.left = `${x1}px`;
+            line.style.top = `${y1}px`;
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.transformOrigin = '0 0';
+            
+            // تعيين اللون حسب نوع العلاقة
+            if (type === 'one-to-many' || type === 'many-to-one') {
+                line.style.backgroundColor = '#e74c3c';
+            } else if (type === 'many-to-many') {
+                line.style.backgroundColor = '#27ae60';
+            } else {
+                line.style.backgroundColor = '#3498db';
+            }
+            
+            container.appendChild(line);
+            
+            // إضافة رأس السهم للعلاقات من نوع one-to-many
+            if (type === 'one-to-many') {
+                const arrow = document.createElement('div');
+                arrow.className = 'relationship-line';
+                arrow.style.width = '10px';
+                arrow.style.height = '10px';
+                arrow.style.left = `${x2 - 5}px`;
+                arrow.style.top = `${y2 - 5}px`;
+                arrow.style.border = '2px solid #e74c3c';
+                arrow.style.borderTop = 'none';
+                arrow.style.borderRight = 'none';
+                arrow.style.transform = `rotate(${angle - 45}deg)`;
+                arrow.style.backgroundColor = 'transparent';
+                
+                container.appendChild(arrow);
+            }
+        }
+
+        // تصدير البيانات
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `hotel_management_data_${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification(translations[isArabic ? 'ar' : 'en'].notifications.exported);
+        }
+
+        // استيراد البيانات
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // التحقق من صحة البيانات المستوردة
+                    if (isValidData(importedData)) {
+                        Object.assign(appData, importedData);
+                        saveDataToStorage();
+                        createTables();
+                        populateSelectOptions();
+                        showNotification(translations[isArabic ? 'ar' : 'en'].notifications.imported);
+                    } else {
+                        showNotification("البيانات غير صالحة / Invalid data format", true);
+                    }
+                } catch (error) {
+                    console.error("Error importing data:", error);
+                    showNotification("خطأ في استيراد البيانات / Error importing data", true);
+                }
+            };
+            
+            reader.readAsText(file);
+            
+            // إعادة تعيين حقل الإدخال
+            event.target.value = '';
+        }
+
+        // التحقق من صحة البيانات المستوردة
+        function isValidData(data) {
+            return data && 
+                   Array.isArray(data.guests) && 
+                   Array.isArray(data.bookings) && 
+                   Array.isArray(data.services) && 
+                   Array.isArray(data.rooms) && 
+                   Array.isArray(data.employees) && 
+                   Array.isArray(data.departments) &&
+                   data.nextIds &&
+                   typeof data.nextIds.guest === 'number';
+        }
+
+        // إعادة تعيين البيانات
+        function resetData() {
+            const confirmMsg = translations[isArabic ? 'ar' : 'en'].notifications.resetConfirm;
+            if (confirm(confirmMsg)) {
+                // إعادة تعيين البيانات
+                appData.guests = [];
+                appData.bookings = [];
+                appData.services = [];
+                appData.rooms = [];
+                appData.employees = [];
+                appData.departments = [];
+                appData.nextIds = {
+                    guest: 1,
+                    booking: 1,
+                    service: 1,
+                    room: 1,
+                    employee: 1,
+                    department: 1
+                };
+                
+                // تحديث الواجهة
+                createTables();
+                populateSelectOptions();
+                
+                // حفظ البيانات الفارغة في localStorage
+                saveDataToStorage();
+                
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.reset);
+            }
+        }
+
+        // البحث في السجلات
+        function performSearch() {
+            const searchText = document.getElementById('searchInput').value.trim().toLowerCase();
+            const tableType = document.getElementById('searchTable').value;
+            
+            if (!searchText) {
+                showNotification(translations[isArabic ? 'ar' : 'en'].notifications.searchEmpty, true);
+                return;
+            }
+            
+            const results = [];
+            
+            // البحث في جميع الجداول أو في جدول محدد
+            if (tableType === 'all' || tableType === 'guest') {
+                appData.guests.forEach(guest => {
+                    if (searchInObject(guest, searchText)) {
+                        results.push({
+                            type: 'guest',
+                            data: guest,
+                            displayText: `نزيل / Guest: ${guest.Full_Name} (رقم: ${guest.Guest_ID})`
+                        });
+                    }
+                });
+            }
+            
+            if (tableType === 'all' || tableType === 'booking') {
+                appData.bookings.forEach(booking => {
+                    if (searchInObject(booking, searchText)) {
+                        results.push({
+                            type: 'booking',
+                            data: booking,
+                            displayText: `حجز / Booking: ${booking.Booking_ID} (نزيل: ${booking.Guest_ID})`
+                        });
+                    }
+                });
+            }
+            
+            if (tableType === 'all' || tableType === 'services') {
+                appData.services.forEach(service => {
+                    if (searchInObject(service, searchText)) {
+                        results.push({
+                            type: 'services',
+                            data: service,
+                            displayText: `خدمة / Service: ${service.Service_Name} (رقم: ${service.Service_ID})`
+                        });
+                    }
+                });
+            }
+            
+            if (tableType === 'all' || tableType === 'room') {
+                appData.rooms.forEach(room => {
+                    if (searchInObject(room, searchText)) {
+                        results.push({
+                            type: 'room',
+                            data: room,
+                            displayText: `غرفة / Room: ${room.Room_Type} (رقم: ${room.Room_ID})`
+                        });
+                    }
+                });
+            }
+            
+            if (tableType === 'all' || tableType === 'employee') {
+                appData.employees.forEach(employee => {
+                    if (searchInObject(employee, searchText)) {
+                        results.push({
+                            type: 'employee',
+                            data: employee,
+                            displayText: `موظف / Employee: ${employee.Name} (رقم: ${employee.Employee_ID})`
+                        });
+                    }
+                });
+            }
+            
+            if (tableType === 'all' || tableType === 'department') {
+                appData.departments.forEach(department => {
+                    if (searchInObject(department, searchText)) {
+                        results.push({
+                            type: 'department',
+                            data: department,
+                            displayText: `قسم / Department: ${department.Department_Name} (رقم: ${department.Department_ID})`
+                        });
+                    }
+                });
+            }
+            
+            // عرض النتائج
+            currentSearchResults = results;
+            displaySearchResults(results);
+        }
+
+        // البحث في كائن
+        function searchInObject(obj, searchText) {
+            for (const key in obj) {
+                if (obj.hasOwnProperty(key)) {
+                    const value = String(obj[key]).toLowerCase();
+                    if (value.includes(searchText)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // عرض نتائج البحث
+        function displaySearchResults(results) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const searchResults = document.getElementById('searchResults');
+            const resultsTitle = document.getElementById('resultsTitle');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `<p>${translations[isArabic ? 'ar' : 'en'].notifications.noResults}</p>`;
+                resultsTitle.textContent = translations[isArabic ? 'ar' : 'en'].notifications.searchResults;
+                searchResults.style.display = 'block';
+                return;
+            }
+            
+            resultsTitle.textContent = `${translations[isArabic ? 'ar' : 'en'].notifications.searchResults} (${results.length})`;
+            
+            let html = '';
+            results.forEach(result => {
+                html += `
+                    <div class="search-result-item">
+                        <strong>${result.displayText}</strong>
+                        <div style="font-size: 0.9em; margin-top: 5px;">
+                            ${Object.entries(result.data).map(([key, value]) => 
+                                `<span style="margin-left: 10px;"><strong>${key}:</strong> ${value}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+            searchResults.style.display = 'block';
+            
+            // تمرير إلى قسم نتائج البحث
+            searchResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // مسح البحث
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+            currentSearchResults = [];
+        }
+
+        // التحقق من صحة البريد الإلكتروني
+        function isValidEmail(email) {
+            // تحديث دالة التحقق من البريد الإلكتروني للسماح بجميع العناوين الصالحة
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // إظهار إشعار
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = isError ? '#e74c3c' : '#27ae60';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
